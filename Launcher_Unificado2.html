@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Launcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+:root{--bg:#000;--card:#0a0a0b;--line:#1d1d20;--tx:#f2f2f3;--mut:#85858c;--g:#2ee59d;--cu1:#e0a468;--cu2:#8f5a2c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+
+/* Início */
+.aura{position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(620px 440px at 16% 6%,rgba(46,229,157,.11),transparent 70%),radial-gradient(540px 400px at 90% 94%,rgba(224,164,104,.08),transparent 70%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,2%,0) scale(1.07)}}
+#home{position:relative;z-index:1;min-height:100%;padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 32px);max-width:980px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:32px}
+.brand{display:flex;align-items:center;gap:15px;min-width:0}
+.logo{width:50px;height:50px;flex:none;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#0f1512,#050706);border:1px solid rgba(46,229,157,.38);box-shadow:0 0 30px rgba(46,229,157,.26),inset 0 0 16px rgba(46,229,157,.09);animation:logoIn 1s cubic-bezier(.16,1,.3,1) backwards}
+.logo svg{width:25px;height:25px;stroke:var(--g);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(46,229,157,.85))}
+@keyframes logoIn{from{opacity:0;transform:scale(.5) rotate(-25deg);box-shadow:0 0 0 rgba(46,229,157,0)}}
+.top h1{font-size:27px;font-weight:700;letter-spacing:-.025em;line-height:1.1;background:linear-gradient(180deg,#fff 30%,#a9f3d3);-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleIn 1.1s cubic-bezier(.16,1,.3,1) .15s backwards}
+@keyframes titleIn{from{opacity:0;letter-spacing:.14em;filter:blur(9px)}}
+.top p{font-size:13px;color:var(--mut);margin-top:5px;animation:fade .8s ease .5s backwards}
+.dev{font-size:10px;font-weight:300;letter-spacing:.34em;color:#39ff9c;text-shadow:0 0 6px rgba(57,255,156,.9),0 0 16px rgba(57,255,156,.5);margin-bottom:6px;white-space:nowrap;animation:fade .8s ease .3s backwards}
+@keyframes fade{from{opacity:0}}
+.gear{width:44px;height:44px;flex:none;border-radius:13px;border:1px solid rgba(224,164,104,.3);background:linear-gradient(160deg,#17181b,#0c0d0f);font-size:19px;transition:border-color .25s,box-shadow .25s,transform .25s;animation:fade .8s ease .5s backwards}
+.gear:hover{border-color:var(--cu2);box-shadow:0 0 22px rgba(224,164,104,.2);transform:rotate(45deg)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;perspective:900px}
+.tile{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:13px;text-align:left;padding:0 22px;min-height:88px;border-radius:20px;border:1px solid hsl(var(--h) 80% 60% / .55);background:radial-gradient(120% 140% at 0% 0%,hsl(var(--h) 85% 55% / .15),transparent 58%),linear-gradient(160deg,#17181b,#0c0d0f);color:var(--tx);box-shadow:0 0 24px hsl(var(--h) 85% 55% / .18),0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .3s cubic-bezier(.2,.9,.3,1),box-shadow .35s,border-color .35s}
+@keyframes rise{from{opacity:0;transform:translateY(36px) rotateX(-18deg) scale(.92);filter:blur(10px)}60%{filter:blur(0)}}
+
+.tile:hover,.tile:focus-visible{transform:translateY(-4px);border-color:hsl(var(--h) 90% 65% / .9);box-shadow:0 16px 40px rgba(0,0,0,.65),0 0 42px hsl(var(--h) 85% 55% / .32),inset 0 1px 0 rgba(255,255,255,.14)}
+.tile:active{transform:translateY(-1px) scale(.97)}
+/* brilho que acompanha o dedo/mouse */
+.tile::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:radial-gradient(230px circle at var(--mx,50%) var(--my,50%),hsl(var(--h) 90% 60% / .2),transparent 65%);opacity:0;transition:opacity .35s}
+.tile:hover::after,.tile:active::after,.tile:focus-visible::after{opacity:1}
+/* borda de luz giratória: acende na entrada e no toque */
+.tile::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),transparent 0 62%,hsl(var(--h) 95% 62%) 82%,#fff 89%,transparent 97%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;animation:run 5s linear infinite calc(var(--i,0)*140ms)}
+@keyframes run{0%{opacity:0;--a:0deg}4%{opacity:1}30%{opacity:1}36%{opacity:0;--a:360deg}100%{opacity:0;--a:360deg}}
+@keyframes spin{to{--a:360deg}}
+.tile:hover::before,.tile:focus-visible::before{opacity:1;animation:spin 3.2s linear infinite}
+/* faixa de luz que cruza o card */
+.sh{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.2) 50%,transparent 64%);transform:translateX(-120%);animation:sweep 5s ease-in-out infinite calc(var(--i,0)*140ms)}
+@keyframes sweep{0%{transform:translateX(-120%)}28%,100%{transform:translateX(120%)}}
+.tile:hover .sh{animation:sweep .9s ease-out}
+.tile .ic{position:relative;z-index:2;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-weight:700;line-height:1;color:hsl(var(--h) 90% 72%);background:linear-gradient(145deg,hsl(var(--h) 55% 17%),hsl(var(--h) 50% 6%));border:1px solid hsl(var(--h) 70% 55% / .45);box-shadow:0 0 22px hsl(var(--h) 90% 55% / .26),inset 0 0 14px hsl(var(--h) 90% 55% / .08)}
+.tile .nm{position:relative;z-index:2;flex:1;min-width:0;font-size:17px;font-weight:600;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s,text-shadow .3s}
+.tile:hover .nm{color:#fff;text-shadow:0 0 18px hsl(var(--h) 90% 60% / .6)}
+.dot{position:relative;z-index:2;flex:none;width:9px;height:9px;border-radius:50%;background:hsl(var(--h) 90% 60% / .8);box-shadow:0 0 10px hsl(var(--h) 90% 55% / .5);transition:background .3s,box-shadow .3s}
+.tile:hover .dot,.tile:focus-visible .dot{background:hsl(var(--h) 95% 65%);box-shadow:0 0 0 4px hsl(var(--h) 90% 55% / .18),0 0 14px hsl(var(--h) 95% 62%)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:56px 18px;font-size:15px;line-height:1.6;border:1px dashed #2a2a2e;border-radius:20px;animation:fade .9s ease .5s backwards}
+
+/* Visualizador */
+#viewer{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#viewer.on{display:flex;animation:vin .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes vin{from{opacity:0;transform:scale(.97)}}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;border-bottom:1px solid var(--line);background:var(--card)}
+.bar .t{flex:1;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{height:36px;min-width:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#000;font-size:14px}
+.chip:hover{border-color:var(--cu2)}
+#frames{flex:1;position:relative}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+#frames iframe.on{display:block}
+
+/* Configuração */
+#cfg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#cfg.on{display:flex}
+.sheet{width:100%;max-width:720px;max-height:92%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+@media(min-width:760px){#cfg{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.sheet .sub{font-size:13px;color:var(--mut);margin-bottom:16px;line-height:1.5}
+.row{display:grid;grid-template-columns:54px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.row .url{grid-column:1/-1}
+.acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+input,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#000;font-size:14px}
+input:focus,textarea:focus{border-color:var(--g);outline:none}
+.row .ico{text-align:center;padding:11px 0}
+.mini{height:34px;min-width:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#000;font-size:14px}
+.mini.del{color:#ff6b6b;margin-left:auto}
+.add{width:100%;margin:6px 0 16px;height:44px;border-radius:12px;border:1px dashed #333;background:transparent;color:var(--mut);font-size:14px}
+.add:hover{color:var(--tx);border-color:var(--cu2)}
+.foot{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:#000;font-weight:600;font-size:14px}
+.btn.pri{border:0;color:#1a0f05;background:linear-gradient(135deg,var(--cu1),var(--cu2))}
+#sync{color:var(--g);min-height:1em}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+details{margin-top:18px;font-size:13px;color:var(--mut)}
+summary{cursor:pointer;padding:6px 0}
+details textarea{height:110px;margin:8px 0;font-family:ui-monospace,monospace;font-size:12px}
+details .foot .btn{height:38px;font-weight:500}
+.lbl{font-size:13px;color:var(--mut);margin:4px 0 6px}
+.st{font-size:12px;color:var(--mut);margin:8px 0 18px;min-height:14px}
+.pull{width:100%;height:38px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:#000;font-size:13px}
+.pull:hover{border-color:var(--cu2)}
+#cfg.on .sheet{animation:sheetIn .45s cubic-bezier(.16,1,.3,1)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(40px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ===== Unificado: GitHub + Local ===== */
+.tile.in{animation:rise .9s cubic-bezier(.16,1,.3,1) calc(.45s + var(--i,0)*70ms) backwards}
+.dot.sq{border-radius:3px}
+.dot.rh{border-radius:2px;transform:rotate(45deg)}
+.flt{display:none;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.flt.on{display:flex}
+.fc{height:34px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mut);transition:border-color .25s,color .25s,box-shadow .25s}
+.fc.on{color:var(--tx);border-color:rgba(46,229,157,.55);box-shadow:0 0 16px rgba(46,229,157,.18)}
+#q{display:none;width:100%;height:46px;margin-bottom:16px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px}
+#q.on{display:block}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;margin-bottom:16px;border-radius:13px;border:1px solid var(--line);background:#000}
+.seg button{height:38px;border-radius:10px;border:0;background:transparent;color:var(--mut);font-size:14px;font-weight:500;transition:background .25s,color .25s}
+.seg button.on{background:linear-gradient(160deg,#17181b,#0c0d0f);color:var(--tx);box-shadow:inset 0 0 0 1px rgba(224,164,104,.35)}
+.file{grid-column:1/-1;font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,20px);padding:11px 18px;border-radius:999px;background:#131316;border:1px solid rgba(46,229,157,.4);font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:20;max-width:92%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="aura"></div>
+<main id="home">
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg></div>
+      <div><div class="dev">TARCIZO DEVELOPER</div><h1>Launcher</h1><p id="count"></p><p id="sync"></p></div>
+    </div>
+    <button class="gear" id="openCfg" aria-label="Configurar atalhos">⚙️</button>
+  </div>
+  <div class="flt" id="flt">
+    <button class="fc on" data-f="all">Todos</button>
+    <button class="fc" data-f="web">GitHub</button>
+    <button class="fc" data-f="local">Locais</button>
+    <button class="fc" data-f="site">Sites</button>
+  </div>
+  <input id="q" type="search" placeholder="Buscar app" aria-label="Buscar app">
+  <div id="grid"></div>
+</main>
+
+<section id="viewer" aria-label="App aberto">
+  <div class="bar">
+    <button class="chip" id="back">← Início</button>
+    <span class="t" id="vtitle"></span>
+    <button class="chip" id="reload" aria-label="Recarregar">↻</button>
+    <button class="chip" id="newtab" aria-label="Abrir em nova aba">↗</button>
+  </div>
+  <div id="frames"></div>
+</section>
+
+<div id="cfg" role="dialog" aria-modal="true" aria-label="Configurar atalhos">
+  <div class="sheet">
+    <h2>Configurar atalhos</h2>
+    <div class="seg" role="tablist">
+      <button id="tabL" class="on" role="tab">🔗 GitHub</button>
+      <button id="tabF" role="tab">📁 Locais</button>
+      <button id="tabS" role="tab">🌐 Sites</button>
+    </div>
+
+    <section id="paneL">
+      <p class="sub">Use o link do GitHub Pages do arquivo, por exemplo https://usuario.github.io/repositorio/app.html. Links github.com/.../blob/... mostram só o código. Estes atalhos sincronizam com a planilha.</p>
+      <div class="fld">
+        <label for="syncUrl">Sincronização: URL do Apps Script (termina em /exec)</label>
+        <input id="syncUrl" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false">
+      </div>
+      <div id="rows"></div>
+      <button class="add" id="addRow">+ Adicionar atalho</button>
+      <button class="pull" id="pull">Baixar atalhos da planilha</button>
+      <div class="st" id="syncSt"></div>
+      <div class="foot">
+        <button class="btn" id="cancel">Cancelar</button>
+        <button class="btn pri" id="save">Salvar</button>
+      </div>
+      <details>
+        <summary>Backup dos atalhos GitHub (exportar e importar)</summary>
+        <textarea id="json" spellcheck="false" placeholder="Os atalhos em JSON aparecem aqui"></textarea>
+        <div class="foot">
+          <button class="btn" id="exp">Exportar</button>
+          <button class="btn" id="imp">Importar</button>
+        </div>
+      </details>
+    </section>
+
+    <section id="paneS" hidden>
+      <p class="sub">Links de sites que você abre no Chrome (Google, YouTube, Binance, TradingView...). Cada card abre o site em uma nova aba. Mudanças são salvas na hora e ficam só neste aparelho.</p>
+      <div id="srows"></div>
+      <button class="add" id="addSite">+ Adicionar site</button>
+      <div class="foot">
+        <button class="btn pri" id="doneS">Pronto</button>
+      </div>
+    </section>
+
+    <section id="paneF" hidden>
+      <p class="sub">Escolha arquivos HTML guardados neste aparelho. Aqui as mudanças são salvas na hora e ficam só neste aparelho, sem passar pela planilha.</p>
+      <div id="frows"></div>
+      <button class="add" id="addFile">+ Novo card (escolher arquivos)</button>
+      <div class="foot">
+        <button class="btn pri" id="done">Pronto</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<input type="file" id="pick" accept=".html,.htm,text/html" multiple hidden>
+<div id="toast" role="status"></div>
+
+<script>
+const KEY = 'launcher_items_v1';      // atalhos GitHub (mesma chave do Launcher Github)
+const SKEY = 'launcher_sync_url_v1';
+const SITEKEY = 'launcher_sites_v1';   // sites abertos em nova aba (só neste aparelho)
+const DB = 'launcher_local_v1', ST = 'apps'; // arquivos locais (mesmo banco do Launcher Local)
+const PICK = { types: [{ description: 'Arquivos HTML', accept: { 'text/html': ['.html', '.htm'] } }] };
+const $ = id => document.getElementById(id);
+const frames = {}; // chave (w+id ou l+id) -> {el, url, blob}
+let links = [], draft = [], apps = [], sites = [];
+let syncUrl = '', syncMsg = '', filter = 'all';
+let db, cur = null, target = null, first = true, busy = false, tt;
+
+/* ---------- Utilitários ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function hueOf(s) { let h = 7; for (const c of String(s)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return Math.abs(h) % 360; }
+function hueLocal(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function fixUrl(u) { u = (u || '').trim(); return u && !/^https?:\/\//i.test(u) ? 'https://' + u : u; }
+function host(u) { try { const o = new URL(u); return o.hostname + o.pathname.replace(/\/$/, ''); } catch (e) { return u; } }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- Armazenamento ---------- */
+function loadLinks() {
+  try { links = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { links = []; }
+  try { syncUrl = localStorage.getItem(SKEY) || ''; } catch (e) { syncUrl = ''; }
+}
+function loadSites() {
+  try { sites = JSON.parse(localStorage.getItem(SITEKEY)) || []; } catch (e) { sites = []; }
+}
+function persistSites() {
+  try { localStorage.setItem(SITEKEY, JSON.stringify(sites.filter(x => x.url && x.url !== 'https://'))); } catch (e) { toast('Não foi possível salvar neste navegador'); }
+}
+function persistLinks() {
+  try { localStorage.setItem(KEY, JSON.stringify(links)); } catch (e) { toast('Não foi possível salvar neste navegador'); }
+}
+const idb = () => new Promise((res, rej) => {
+  const r = indexedDB.open(DB, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id' });
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+const tx = (mode, fn) => new Promise((res, rej) => {
+  const t = db.transaction(ST, mode), rq = fn(t.objectStore(ST));
+  t.oncomplete = () => res(rq && rq.result);
+  t.onerror = t.onabort = () => rej(t.error);
+});
+async function saveApp(a) {
+  if (!db) return;
+  try { await tx('readwrite', s => s.put(a)); }
+  catch (e) { delete a.handle; try { await tx('readwrite', s => s.put(a)); } catch (e2) { toast('Não foi possível salvar neste navegador'); } }
+}
+
+/* ---------- Início ---------- */
+function render() {
+  const g = $('grid'), q = $('q').value.trim().toLowerCase();
+  const total = links.length + apps.length + sites.length;
+  const cnt = { web: links.length, local: apps.length, site: sites.length };
+  if (filter !== 'all' && !cnt[filter]) filter = 'all';
+  $('q').classList.toggle('on', total > 5);
+  $('flt').classList.toggle('on', Object.values(cnt).filter(Boolean).length > 1);
+  document.querySelectorAll('.fc').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+
+  const parts = [];
+  if (links.length) parts.push(links.length + ' GitHub');
+  if (apps.length) parts.push(apps.length + (apps.length > 1 ? ' locais' : ' local'));
+  if (sites.length) parts.push(sites.length + (sites.length > 1 ? ' sites' : ' site'));
+  $('count').textContent = parts.join(' · ');
+  $('sync').textContent = syncUrl ? syncMsg : '';
+
+  g.innerHTML = '';
+  if (!total) {
+    g.appendChild(el('div', 'empty', 'Nenhum atalho ainda. Toque na engrenagem para adicionar um link do GitHub, um arquivo local ou um site.'));
+    first = false; return;
+  }
+  const all = [
+    ...links.map(x => ({ t: 'w', id: x.id, name: x.name, icon: x.icon, url: x.url, hue: hueOf((x.name || '') + (x.url || '')) })),
+    ...apps.map(a => ({ t: 'l', id: a.id, name: a.name, icon: a.icon, hue: a.hue })),
+    ...sites.filter(x => x.url && x.url !== 'https://').map(x => ({ t: 's', id: x.id, name: x.name, icon: x.icon, url: x.url, hue: hueOf((x.name || '') + (x.url || '')) }))
+  ];
+  const KIND = { w: 'web', l: 'local', s: 'site' };
+  const list = all.filter(it =>
+    (filter === 'all' || filter === KIND[it.t]) &&
+    (!q || (it.name || '').toLowerCase().includes(q)));
+  if (!list.length) { g.appendChild(el('div', 'empty', 'Nada encontrado.')); first = false; return; }
+
+  list.forEach((it, i) => {
+    const b = el('button', 'tile' + (first ? ' in' : ''));
+    const nome = it.name || 'Sem nome';
+    b.style.setProperty('--i', Math.min(i, 16));
+    b.style.setProperty('--h', it.hue);
+    b.setAttribute('aria-label', nome + (it.t === 'l' ? ' (local)' : it.t === 's' ? ' (site)' : ' (GitHub)'));
+    b.appendChild(el('span', 'ic', it.icon || nome.trim().charAt(0).toUpperCase() || '?'));
+    b.appendChild(el('span', 'nm', nome));
+    b.appendChild(el('span', it.t === 'l' ? 'dot sq' : it.t === 's' ? 'dot rh' : 'dot'));
+    b.appendChild(el('span', 'sh'));
+    const mv = e => {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      b.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    };
+    b.addEventListener('pointermove', mv);
+    b.addEventListener('pointerdown', mv);
+    b.onclick = () => it.t === 's' ? window.open(it.url, '_blank', 'noopener') : openItem(it.t, it.id);
+    g.appendChild(b);
+  });
+  first = false;
+}
+document.querySelectorAll('.fc').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+$('q').oninput = render;
+
+/* ---------- Visualizador ---------- */
+// Se o arquivo local está vinculado, lê a versão mais nova ao abrir
+async function refresh(a) {
+  if (!a.handle) return false;
+  try {
+    let p = await a.handle.queryPermission({ mode: 'read' });
+    if (p !== 'granted') p = await a.handle.requestPermission({ mode: 'read' });
+    if (p !== 'granted') return false;
+    const f = await a.handle.getFile(), t = await f.text();
+    if (t !== a.html) { a.html = t; a.size = f.size; await saveApp(a); return true; }
+  } catch (e) {}
+  return false;
+}
+function dropFrame(key) {
+  const f = frames[key]; if (!f) return;
+  if (f.blob) URL.revokeObjectURL(f.blob);
+  f.el.remove(); delete frames[key];
+}
+// cada app fica carregado em segundo plano para manter o estado
+async function openItem(t, id, reload) {
+  if (busy) return;
+  const it = t === 'w' ? links.find(x => x.id === id) : apps.find(x => x.id === id);
+  if (!it) return;
+  busy = true;
+  try {
+    const key = t + id;
+    let f = frames[key], upd = false;
+    if (!f || reload) {
+      let src, blob = null;
+      if (t === 'w') src = it.url;
+      else {
+        upd = await refresh(it);
+        blob = URL.createObjectURL(new Blob([it.html], { type: 'text/html' }));
+        src = blob;
+      }
+      dropFrame(key);
+      const e = document.createElement('iframe');
+      e.allow = 'camera; microphone; clipboard-read; clipboard-write; geolocation; fullscreen';
+      e.src = src; $('frames').appendChild(e);
+      f = frames[key] = { el: e, url: t === 'w' ? it.url : null, blob };
+    }
+    cur = key;
+    Object.keys(frames).forEach(k => frames[k].el.classList.toggle('on', k === key));
+    $('vtitle').textContent = (it.icon ? it.icon + ' ' : '') + (it.name || host(it.url || ''));
+    if (!$('viewer').classList.contains('on')) { history.pushState({ v: 1 }, ''); $('viewer').classList.add('on'); }
+    if (t === 'l') { it.opened = Date.now(); saveApp(it); }
+    if (upd) toast('Atualizado a partir do arquivo');
+  } finally { busy = false; }
+}
+function closeViewer() { $('viewer').classList.remove('on'); cur = null; }
+$('back').onclick = () => history.back();
+addEventListener('popstate', () => { if ($('viewer').classList.contains('on')) closeViewer(); });
+$('reload').onclick = () => { if (cur) openItem(cur[0], cur.slice(1), true); };
+$('newtab').onclick = () => {
+  const f = cur && frames[cur]; if (!f) return;
+  if (f.blob) window.open(f.blob, '_blank'); else window.open(f.url, '_blank', 'noopener');
+};
+
+/* ---------- Configuração: abas ---------- */
+function setTab(t) {
+  $('tabL').classList.toggle('on', t === 'L');
+  $('tabF').classList.toggle('on', t === 'F');
+  $('paneL').hidden = t !== 'L';
+  $('paneF').hidden = t !== 'F';
+  $('tabS').classList.toggle('on', t === 'S');
+  $('paneS').hidden = t !== 'S';
+}
+$('tabS').onclick = () => setTab('S');
+$('tabL').onclick = () => setTab('L');
+$('tabF').onclick = () => setTab('F');
+
+/* ---------- Configuração: links do GitHub ---------- */
+function renderRows() {
+  const box = $('rows'); box.innerHTML = '';
+  draft.forEach((d, i) => {
+    const r = el('div', 'row');
+    const ic = el('input', 'ico'); ic.value = d.icon || ''; ic.placeholder = '🔗'; ic.maxLength = 4;
+    ic.oninput = () => d.icon = ic.value;
+    const nm = el('input'); nm.value = d.name || ''; nm.placeholder = 'Nome do botão';
+    nm.oninput = () => d.name = nm.value;
+    const ur = el('input', 'url'); ur.value = d.url || ''; ur.placeholder = 'Link do HTML'; ur.inputMode = 'url';
+    ur.oninput = () => d.url = ur.value;
+    const ac = el('div', 'acts');
+    const up = el('button', 'mini', '↑'), dn = el('button', 'mini', '↓'), rm = el('button', 'mini del', 'Remover');
+    up.onclick = () => { if (i > 0) { [draft[i - 1], draft[i]] = [draft[i], draft[i - 1]]; renderRows(); } };
+    dn.onclick = () => { if (i < draft.length - 1) { [draft[i + 1], draft[i]] = [draft[i], draft[i + 1]]; renderRows(); } };
+    rm.onclick = () => { draft.splice(i, 1); renderRows(); };
+    ac.append(up, dn, rm);
+    r.append(ic, nm, ur, ac);
+    box.appendChild(r);
+  });
+}
+$('openCfg').onclick = () => {
+  draft = links.map(x => ({ ...x }));
+  if (!draft.length) draft.push({ id: uid(), icon: '', name: '', url: '' });
+  $('json').value = '';
+  $('syncUrl').value = syncUrl;
+  $('syncSt').textContent = syncUrl ? syncMsg : '';
+  renderRows(); renderFiles(); renderSites();
+  setTab(links.length ? 'L' : apps.length ? 'F' : sites.length ? 'S' : 'L');
+  $('cfg').classList.add('on');
+};
+$('addRow').onclick = () => { draft.push({ id: uid(), icon: '', name: '', url: '' }); renderRows(); };
+$('cancel').onclick = () => $('cfg').classList.remove('on');
+$('cfg').onclick = e => { if (e.target === $('cfg')) $('cfg').classList.remove('on'); };
+$('done').onclick = () => $('cfg').classList.remove('on');
+$('doneS').onclick = () => $('cfg').classList.remove('on');
+$('save').onclick = async () => {
+  const newUrl = $('syncUrl').value.trim();
+  const urlChanged = newUrl !== syncUrl;
+  links = draft
+    .map(d => ({ id: d.id, icon: (d.icon || '').trim(), name: (d.name || '').trim(), url: fixUrl(d.url) }))
+    .filter(d => d.url)
+    .map(d => ({ ...d, name: d.name || host(d.url) }));
+  setSyncUrl(newUrl);
+  prune(); persistLinks(); render();
+  $('cfg').classList.remove('on');
+  if (syncUrl) {
+    // URL nova e lista vazia: baixa da planilha em vez de apagá-la
+    if (urlChanged && !links.length) await pull(); else await push();
+    render();
+  }
+};
+$('exp').onclick = () => {
+  $('json').value = JSON.stringify(draft.map(({ icon, name, url }) => ({ icon, name, url })), null, 2);
+};
+$('imp').onclick = () => {
+  try {
+    const arr = JSON.parse($('json').value);
+    if (!Array.isArray(arr)) throw 0;
+    draft = arr.map(x => ({ id: uid(), icon: x.icon || '', name: x.name || '', url: x.url || '' }));
+    renderRows();
+  } catch (e) { alert('JSON inválido.'); }
+};
+
+/* ---------- Sincronização com a planilha Google (só os links do GitHub) ---------- */
+function setSyncUrl(u) {
+  syncUrl = u;
+  try { localStorage.setItem(SKEY, u); } catch (e) {}
+}
+function prune() { // remove páginas em cache apagadas ou com link trocado
+  Object.keys(frames).forEach(k => {
+    if (k[0] !== 'w') return;
+    const it = links.find(x => 'w' + x.id === k);
+    if (!it || it.url !== frames[k].url) dropFrame(k);
+  });
+}
+async function pull() {
+  if (!syncUrl) return false;
+  syncMsg = 'sincronizando...'; $('sync').textContent = syncMsg;
+  try {
+    const r = await fetch(syncUrl + (syncUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+    const d = await r.json();
+    if (!d.ok) throw new Error('resposta inválida');
+    const remote = (d.itens || []).map(x => {
+      const old = links.find(o => o.url === fixUrl(x.url) && o.name === x.name);
+      return { id: old ? old.id : uid(), icon: x.icon || '', name: x.name || '', url: fixUrl(x.url) };
+    });
+    if (!remote.length && links.length) { syncMsg = 'planilha vazia, mantendo os atalhos deste aparelho'; return false; }
+    links = remote; persistLinks(); prune();
+    syncMsg = 'sincronizado';
+    return true;
+  } catch (e) {
+    syncMsg = 'sem conexão com a planilha';
+    return false;
+  }
+}
+async function push() {
+  if (!syncUrl) return;
+  syncMsg = 'enviando...';
+  try {
+    // texto simples evita a verificação prévia (CORS) do navegador
+    const body = JSON.stringify({ itens: links.map(({ icon, name, url }) => ({ icon, name, url })) });
+    const r = await fetch(syncUrl, { method: 'POST', body });
+    const d = await r.json();
+    syncMsg = d.ok ? 'sincronizado' : 'erro ao salvar na planilha';
+  } catch (e) {
+    syncMsg = 'falha ao sincronizar, salvo só neste aparelho';
+  }
+}
+$('pull').onclick = async () => {
+  setSyncUrl($('syncUrl').value.trim());
+  $('syncSt').textContent = 'Baixando...';
+  const ok = await pull();
+  $('syncSt').textContent = syncMsg;
+  render();
+  if (ok) { draft = links.map(x => ({ ...x })); renderRows(); }
+};
+
+/* ---------- Configuração: sites (abrem em nova aba) ---------- */
+function renderSites() {
+  const box = $('srows'); box.innerHTML = '';
+  if (!sites.length) box.appendChild(el('div', 'st', 'Nenhum site ainda.'));
+  sites.forEach((d, i) => {
+    const r = el('div', 'row');
+    const ic = el('input', 'ico'); ic.value = d.icon || ''; ic.placeholder = '🌐'; ic.maxLength = 4; ic.setAttribute('aria-label', 'Ícone');
+    ic.onchange = () => { d.icon = ic.value.trim(); persistSites(); render(); };
+    const nm = el('input'); nm.value = d.name || ''; nm.placeholder = 'Nome do card'; nm.setAttribute('aria-label', 'Nome do card');
+    nm.onchange = () => { d.name = nm.value.trim() || host(d.url); nm.value = d.name; persistSites(); render(); };
+    const ur = el('input', 'url'); ur.value = d.url || ''; ur.placeholder = 'https://site.com'; ur.inputMode = 'url'; ur.spellcheck = false; ur.setAttribute('aria-label', 'Link do site');
+    ur.onchange = () => {
+      const u = fixUrl(ur.value);
+      if (!u) { toast('Informe o link do site'); ur.value = d.url || ''; return; }
+      d.url = u; ur.value = u;
+      if (!nm.value.trim()) { d.name = host(u); nm.value = d.name; }
+      persistSites(); render();
+    };
+    const ac = el('div', 'acts');
+    const up = el('button', 'mini', '↑'), dn = el('button', 'mini', '↓'), rm = el('button', 'mini del', 'Remover');
+    up.onclick = () => { if (i > 0) { [sites[i - 1], sites[i]] = [sites[i], sites[i - 1]]; persistSites(); render(); renderSites(); } };
+    dn.onclick = () => { if (i < sites.length - 1) { [sites[i + 1], sites[i]] = [sites[i], sites[i + 1]]; persistSites(); render(); renderSites(); } };
+    rm.onclick = () => { if (!confirm('Remover "' + (d.name || host(d.url)) + '"?')) return; sites.splice(i, 1); persistSites(); render(); renderSites(); };
+    ac.append(up, dn, rm);
+    r.append(ic, nm, ur, ac); box.appendChild(r);
+  });
+}
+$('addSite').onclick = () => {
+  sites.push({ id: uid(), icon: '', name: '', url: 'https://' });
+  renderSites();
+  const u = $('srows').querySelector('.row:last-child .url'); if (u) { u.focus(); u.setSelectionRange(8, 8); }
+};
+
+/* ---------- Configuração: arquivos locais ---------- */
+// Escolher arquivos: tenta vincular ao arquivo (atualiza ao abrir); senão, guarda uma cópia
+async function addFiles() {
+  target = null;
+  if (window.showOpenFilePicker) {
+    try {
+      const hs = await showOpenFilePicker({ multiple: true, ...PICK });
+      const list = []; for (const h of hs) list.push({ name: h.name, handle: h, file: await h.getFile() });
+      return ingest(list);
+    } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  $('pick').multiple = true; $('pick').click();
+}
+async function chooseFor(id) {
+  if (window.showOpenFilePicker) {
+    try {
+      const [h] = await showOpenFilePicker(PICK);
+      return ingest([{ name: h.name, handle: h, file: await h.getFile() }], id);
+    } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  target = id; $('pick').multiple = false; $('pick').click();
+}
+$('pick').onchange = e => {
+  let fs = [...e.target.files]; e.target.value = '';
+  if (target) fs = fs.slice(0, 1);
+  ingest(fs.map(f => ({ name: f.name, file: f })), target); target = null;
+};
+async function ingest(list, replaceId) {
+  let n = 0;
+  for (const { name, handle, file } of list) {
+    const html = await file.text(), base = name.replace(/\.html?$/i, '');
+    let a = replaceId ? apps.find(x => x.id === replaceId) : apps.find(x => x.file === name);
+    if (!a) { a = { id: uid(), name: base, icon: '', hue: hueLocal(base), added: Date.now(), opened: 0, order: Date.now() + n }; apps.push(a); }
+    a.file = name; a.html = html; a.size = file.size;
+    if (handle) a.handle = handle;
+    await saveApp(a);
+    dropFrame('l' + a.id);
+    n++;
+  }
+  apps.sort((x, y) => x.order - y.order); render();
+  if ($('cfg').classList.contains('on')) renderFiles();
+  if (n) toast(n > 1 ? n + ' arquivos salvos' : 'Arquivo salvo');
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+}
+function renderFiles() {
+  const box = $('frows'); box.innerHTML = '';
+  if (!apps.length) box.appendChild(el('div', 'st', 'Nenhum arquivo local ainda.'));
+  apps.forEach((a, i) => {
+    const r = el('div', 'row');
+    const ic = el('input', 'ico'); ic.value = a.icon || ''; ic.maxLength = 4; ic.placeholder = (a.name[0] || '?').toUpperCase(); ic.setAttribute('aria-label', 'Ícone');
+    ic.onchange = () => { a.icon = ic.value.trim(); saveApp(a); render(); };
+    const nm = el('input'); nm.value = a.name; nm.placeholder = 'Nome do card'; nm.setAttribute('aria-label', 'Nome do card');
+    nm.onchange = () => { a.name = nm.value.trim() || a.name; nm.value = a.name; saveApp(a); render(); };
+    const fi = el('div', 'file', a.file + ' (' + Math.max(1, Math.round((a.size || 0) / 1024)) + ' KB), ' + (a.handle ? 'vinculado ao arquivo: atualiza ao abrir' : 'cópia salva neste aparelho'));
+    const ac = el('div', 'acts');
+    const pk = el('button', 'mini', 'Escolher arquivo'), up = el('button', 'mini', '↑'), dn = el('button', 'mini', '↓'), rm = el('button', 'mini del', 'Excluir');
+    pk.onclick = () => chooseFor(a.id);
+    up.onclick = () => move(i, -1); dn.onclick = () => move(i, 1);
+    rm.onclick = () => removeApp(a);
+    ac.append(pk, up, dn, rm);
+    r.append(ic, nm, fi, ac); box.appendChild(r);
+  });
+}
+async function move(i, d) {
+  const j = i + d; if (j < 0 || j >= apps.length) return;
+  const o = apps[i].order; apps[i].order = apps[j].order; apps[j].order = o;
+  await saveApp(apps[i]); await saveApp(apps[j]);
+  apps.sort((x, y) => x.order - y.order); render(); renderFiles();
+}
+async function removeApp(a) {
+  if (!confirm('Excluir "' + a.name + '" deste aparelho? O arquivo original não é apagado.')) return;
+  dropFrame('l' + a.id);
+  try { await tx('readwrite', s => s.delete(a.id)); } catch (e) {}
+  apps = apps.filter(x => x.id !== a.id); render(); renderFiles();
+}
+$('addFile').onclick = () => addFiles();
+
+/* ---------- Início do app ---------- */
+(async () => {
+  loadLinks(); loadSites();
+  try { db = await idb(); apps = await tx('readonly', s => s.getAll()); apps.sort((a, b) => a.order - b.order); }
+  catch (e) { toast('Armazenamento local indisponível neste navegador'); }
+  render();
+  pull().then(render);
+})();
+</script>
+</body>
+</html>
