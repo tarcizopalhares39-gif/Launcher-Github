@@ -1,6 +1,6 @@
 /* Service worker do Launcher.
    Ao publicar uma versão nova do index.html, troque o número de VERSION para limpar caches antigos. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = 'launcher-shell-' + VERSION;
 const FONTS = 'launcher-fonts-v1';
 const ARQUIVOS = [
